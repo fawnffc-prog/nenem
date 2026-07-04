@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedido de Namoro</title>
+
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #21123a, #050510 70%);
+      color: white;
+      font-family: "Press Start 2P", monospace;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(#fff 1px, transparent 1px),
+        radial-gradient(#ff79c6 1px, transparent 1px),
+        radial-gradient(#8be9fd 1px, transparent 1px);
+      background-size: 80px 80px, 130px 130px, 200px 200px;
+      animation: starsMove 18s linear infinite;
+      opacity: 0.45;
+      z-index: -2;
+    }
+
+    @keyframes starsMove {
+      from { background-position: 0 0; }
+      to { background-position: 300px 300px; }
+    }
+
+    #startScreen {
+      position: fixed;
+      inset: 0;
+      background: #050510;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      text-align: center;
+      padding: 30px;
+    }
+
+    #startScreen h1 {
+      color: #ff79c6;
+      font-size: 1.3rem;
+      line-height: 2;
+      margin-bottom: 25px;
+      text-shadow: 0 0 12px #ff79c6;
+    }
+
+    #startScreen p {
+      font-size: 0.7rem;
+      color: #f8f8f2;
+      margin-bottom: 30px;
+      line-height: 2;
+    }
+
+    #playButton {
+      font-family: "Press Start 2P", monospace;
+      background: #50fa7b;
+      color: #111;
+      border: none;
+      padding: 18px 35px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      box-shadow: 0 0 15px #50fa7b;
+    }
+
+    #playButton:hover {
+      transform: scale(1.08);
+    }
+
+    .game {
+      max-width: 950px;
+      margin: 25px auto;
+      background: rgba(0, 0, 0, 0.78);
+      border: 4px solid #ff79c6;
+      border-radius: 14px;
+      padding: 25px;
+      box-shadow: 0 0 25px #ff79c6;
+      position: relative;
+    }
+
+    .topo {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      color: #50fa7b;
+      font-size: 0.6rem;
+      line-height: 2;
+      margin-bottom: 25px;
+    }
+
+    .hp {
+      margin-top: 8px;
+      color: #ff79c6;
+      letter-spacing: 4px;
+    }
+
+    .referencias {
+      text-align: center;
+      color: #8be9fd;
+      font-size: 0.55rem;
+      line-height: 2;
+      margin-bottom: 25px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #f8f8f2;
+      font-size: 1.05rem;
+      line-height: 2;
+      margin-bottom: 25px;
+      text-shadow: 0 0 8px white;
+    }
+
+    .heart {
+      color: #ff79c6;
+      animation: pulse 0.8s infinite alternate;
+      display: inline-block;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.25); }
+    }
+
+    .texto {
+      min-height: 430px;
+      color: #f1fa8c;
+      font-size: 0.65rem;
+      line-height: 2.2;
+      white-space: pre-line;
+      border: 2px dashed #6272a4;
+      padding: 20px;
+      margin-bottom: 30px;
+      background: rgba(255,255,255,0.04);
+      box-shadow: inset 0 0 15px rgba(139, 233, 253, 0.15);
+    }
+
+    .cursor {
+      display: inline-block;
+      animation: blink 0.7s infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .pedido {
+      text-align: center;
+      border: 3px solid #ff79c6;
+      padding: 22px;
+      color: #ffb6e6;
+      margin-bottom: 25px;
+      box-shadow: 0 0 12px #ff79c6;
+      line-height: 2;
+      font-size: 0.8rem;
+    }
+
+    .botoes {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+
+    button {
+      font-family: "Press Start 2P", monospace;
+      border: none;
+      padding: 16px 22px;
+      cursor: pointer;
+      border-radius: 8px;
+      font-size: 0.65rem;
+      transition: 0.2s;
+    }
+
+    #sim {
+      background: #50fa7b;
+      color: #111;
+      box-shadow: 0 0 12px #50fa7b;
+    }
+
+    #nao {
+      background: #ff5555;
+      color: white;
+      box-shadow: 0 0 12px #ff5555;
+      position: relative;
+    }
+
+    button:hover {
+      transform: scale(1.08);
+    }
+
+    #final {
+      display: none;
+      text-align: center;
+      color: #8be9fd;
+      font-size: 0.8rem;
+      line-height: 2.2;
+      margin-top: 25px;
+      animation: aparecer 0.8s ease forwards;
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.5rem;
+      color: #50fa7b;
+      line-height: 2;
+    }
+
+    .confete {
+      position: fixed;
+      top: -20px;
+      font-size: 20px;
+      animation: cair 3s linear forwards;
+      z-index: 999;
+    }
+
+    @keyframes cair {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .bolha {
+      position: fixed;
+      bottom: -40px;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #8be9fd;
+      border-radius: 50%;
+      opacity: 0.55;
+      animation: subir 8s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes subir {
+      to {
+        transform: translateY(-110vh);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 650px) {
+      body {
+        padding: 12px;
+      }
+
+      .game {
+        padding: 18px;
+      }
+
+      .topo {
+        flex-direction: column;
+        font-size: 0.5rem;
+      }
+
+      h2 {
+        font-size: 0.75rem;
+      }
+
+      .referencias {
+        font-size: 0.45rem;
+      }
+
+      .texto {
+        font-size: 0.53rem;
+        min-height: 520px;
+      }
+
+      .pedido {
+        font-size: 0.58rem;
+      }
+
+      button {
+        font-size: 0.5rem;
+      }
+
+      #startScreen h1 {
+        font-size: 0.85rem;
+      }
+
+      #startScreen p {
+        font-size: 0.55rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stars"></div>
+
+  <div id="startScreen">
+    <h1>💖 MISSÃO ESPECIAL 💖</h1>
+    <p>Modo história liberado para duas divas.</p>
+    <button id="playButton">▶ PLAY</button>
+  </div>
+
+  <audio id="musica" loop>
+    <source src="musica.mp3" type="audio/mpeg" />
+  </audio>
+
+  <main class="game">
+    <div class="topo">
+      <div>
+        PLAYER 1: EU
+        <div class="hp">♥ ♥ ♥ ♥ ♥</div>
+      </div>
+      <div>
+        PLAYER 2: VOCÊ
+        <div class="hp">♥ ♥ ♥ ♥ ♥</div>
+      </div>
+    </div>
+
+    <div class="referencias">
+      SAVE POINT: NOSSA HISTÓRIA | MISSÃO: CONQUISTAR SEU CORAÇÃO<br />
+      ANIME MODE • RPG MODE • FENDA DO BIQUÍNI MODE • THE LAST OF US VIBES
+    </div>
+
+    <h2>
+      <span class="heart">♥</span>
+      QUEST PRINCIPAL: TE PEDIR EM NAMORO
+      <span class="heart">♥</span>
+    </h2>
+
+    <section class="texto">
+      <span id="maquina"></span><span class="cursor">█</span>
+    </section>
+
+    <section class="pedido">
+      💗 VOCÊ ACEITA SER MINHA NAMORADA? 💗
+    </section>
+
+    <div class="botoes">
+      <button id="sim">▶ SIM</button>
+      <button id="nao">NÃO</button>
+    </div>
+
+    <div id="final">
+      QUEST COMPLETA! 💖<br />
+      Nova fase desbloqueada:<br />
+      nós duas juntas.
+    </div>
+
+    <div class="footer">
+      SAVE GAME CRIADO COM SUCESSO<br />
+      DUAS DIVAS, UMA HISTÓRIA ÉPICA
+    </div>
+  </main>
+
+  <script>
+    const texto = `
+Como diria o Bob Esponja:
+"Estou pronto!"
+E eu tô pronta pra viver essa nova fase com você.
+
+Como na Fenda do Biquíni:
+até os dias mais caóticos ficam leves
+quando tem alguém especial pra dividir as risadas.
+
+Como o Patrick provavelmente diria:
+talvez eu não saiba explicar tudo perfeito...
+mas eu sei que gosto muito de você.
+
+Como em Naruto:
+"Eu nunca volto atrás na minha palavra."
+E a minha palavra é:
+eu quero você comigo.
+
+Como em Pokémon:
+entre todas as possibilidades,
+meu coração escolheu você.
+
+Como em One Piece:
+existem tesouros que não cabem em baú.
+Você é o meu maior achado.
+
+Como em The Last of Us:
+mesmo quando o mundo parece difícil,
+ter alguém do lado muda tudo.
+
+Como em Jujutsu Kaisen:
+no meio da bagunça,
+você virou meu lugar de paz.
+
+Como em Demon Slayer:
+tem sentimentos que dão força
+até quando a fase parece impossível.
+
+Como em Spy x Family:
+às vezes, as melhores histórias
+nascem de encontros inesperados.
+
+Como em qualquer RPG bom:
+a gente vence boss,
+passa fase,
+desbloqueia mapa,
+ganha XP...
+mas nada disso vale tanto
+quanto ter uma parceira de aventura.
+
+E como em qualquer jogo perfeito:
+a melhor parte não é zerar.
+É ter alguém especial
+jogando do meu lado.
+
+Então, depois de tantas conversas,
+tantos momentos,
+tantas risadas,
+tantos sentimentos
+e tanta vontade de te ter pertinho...
+
+eu queria te fazer uma pergunta.
+`;
+
+    const maquina = document.getElementById("maquina");
+    const playButton = document.getElementById("playButton");
+    const startScreen = document.getElementById("startScreen");
+    const musica = document.getElementById("musica");
+    const botaoSim = document.getElementById("sim");
+    const botaoNao = document.getElementById("nao");
+    const final = document.getElementById("final");
+
+    let index = 0;
+    let jaComecou = false;
+
+    function escrever() {
+      if (index < texto.length) {
+        maquina.textContent += texto.charAt(index);
+        index++;
+        setTimeout(escrever, 32);
+      }
+    }
+
+    playButton.addEventListener("click", () => {
+      if (jaComecou) return;
+
+      jaComecou = true;
+      startScreen.style.display = "none";
+
+      musica.volume = 0.45;
+      musica.play();
+
+      escrever();
+      criarBolhas();
+    });
+
+    botaoSim.addEventListener("click", () => {
+      final.style.display = "block";
+      botaoSim.textContent = "💖 ACEITOU 💖";
+      botaoNao.style.display = "none";
+      soltarConfetes();
+    });
+
+    botaoNao.addEventListener("mouseover", () => {
+      const x = Math.floor(Math.random() * 260) - 130;
+      const y = Math.floor(Math.random() * 180) - 90;
+      botaoNao.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    botaoNao.addEventListener("click", () => {
+      botaoNao.textContent = "ERRO 404";
+      setTimeout(() => {
+        botaoNao.textContent = "NÃO";
+      }, 900);
+    });
+
+    function soltarConfetes() {
+      const emojis = ["💖", "✨", "💕", "🌸", "⭐", "🎮", "🫧"];
+
+      for (let i = 0; i < 60; i++) {
+        const confete = document.createElement("div");
+        confete.classList.add("confete");
+        confete.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        confete.style.left = Math.random() * 100 + "vw";
+        confete.style.animationDuration = Math.random() * 2 + 2 + "s";
+        document.body.appendChild(confete);
+
+        setTimeout(() => {
+          confete.remove();
+        }, 4500);
+      }
+    }
+
+    function criarBolhas() {
+      setInterval(() => {
+        const bolha = document.createElement("div");
+        bolha.classList.add("bolha");
+        bolha.style.left = Math.random() * 100 + "vw";
+        bolha.style.width = Math.random() * 18 + 10 + "px";
+        bolha.style.height = bolha.style.width;
+        bolha.style.animationDuration = Math.random() * 5 + 6 + "s";
+        document.body.appendChild(bolha);
+
+        setTimeout(() => {
+          bolha.remove();
+        }, 10000);
+      }, 600);
+    }
+  </script>
+</body>
+</html>
